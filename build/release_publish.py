@@ -24,6 +24,10 @@ NOTES = """## 硬件温度监控长条 v1.0.0
 > 署名：清科通信-杜
 > 鸣谢：workbuddy-Hy4 flash
 
+### 系统要求
+**Windows 10 / 11（64 位）**。界面基于 PySide6 / Qt6，不支持 Win7 / 8 / 8.1；
+在 Win7 上会直接启动失败，并非安装包损坏。
+
 ### 安装
 下载下方 `HWMonitor-Setup.exe`，双击运行即可。安装到 `%LOCALAPPDATA%\\HWMonitor`，
 自动写开机启动项。卸载：运行安装目录里的 `uninstall.bat`。
