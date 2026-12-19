@@ -22,7 +22,7 @@ NOTES = """## 硬件温度监控长条 v1.0.0
 每 30 秒写一次 CSV 日志。纯本地运行，不联网、不上传。
 
 > 署名：清科通信-杜
-> 鸣谢：workbuddy-Hy4 flash
+> 鸣谢：workbuddy-Hy4 flash · LibreHardwareMonitor 开源项目（底层传感器采集核心）
 
 ### 系统要求
 **Windows 10 / 11（64 位）**。界面基于 PySide6 / Qt6，不支持 Win7 / 8 / 8.1；

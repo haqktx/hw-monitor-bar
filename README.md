@@ -1,7 +1,7 @@
 # 硬件温度监控条（HW Monitor Bar）
 
 > **署名 / Author**：清科通信-杜
-> **鸣谢 / Thanks**：workbuddy-Hy4 flash
+> **鸣谢 / Thanks**：workbuddy-Hy4 flash · LibreHardwareMonitor 开源项目（底层传感器采集核心）
 
 一个常驻桌面的**硬件温度监控小工具**：顶部一条横向长条，实时显示 CPU / 显卡 / 内存 / 主板 / 硬盘 / 网卡六大项的温度与负载，同时每 30 秒把数据写入 CSV 日志。开机自启，纯本地运行，不联网、不上传。
 
