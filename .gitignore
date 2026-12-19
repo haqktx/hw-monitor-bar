@@ -1,0 +1,21 @@
+# 安装包成品（走 GitHub Release 附件，不进源码仓库）
+HWMonitor-Setup.exe
+
+# 第三方二进制运行时（LibreHardwareMonitor 绿色版 + 打包后的 exe）
+app/
+build/staging/
+
+# PyInstaller 构建中间产物
+build/pyinstaller_*/
+build/*.spec
+__pycache__/
+*.pyc
+
+# 开发过程中的临时/遗留文件
+build/hw_float_prev_dualswitch.py.bak
+build/hwmonitor.sed
+docs/_check.png
+
+# 用户本机生成的选项/日志（不入库）
+hw_float_options.json
+logs/

@@ -1,0 +1,95 @@
+# 硬件温度监控条（HW Monitor Bar）
+
+> **署名 / Author**：清科通信-杜
+> **鸣谢 / Thanks**：workbuddy-Hy4 flash
+
+一个常驻桌面的**硬件温度监控小工具**：顶部一条横向长条，实时显示 CPU / 显卡 / 内存 / 主板 / 硬盘 / 网卡六大项的温度与负载，同时每 30 秒把数据写入 CSV 日志。开机自启，纯本地运行，不联网、不上传。
+
+![长条预览](docs/preview.png)
+
+## 功能
+
+- **桌面悬浮长条**：半透明、置顶、可拖动；不进任务栏、不进 Alt+Tab，只在系统托盘留一个图标
+- **两种显示模式**（右键长条或托盘图标 → 显示模式 → 二选一，自动保存；两种模式外观相同，都是无边框长条，只在全屏时行为不同）：
+  - `全屏显示模式`（默认）：长条持续置顶，游戏全屏时也浮在画面上方，边玩边看温度；每 300ms 重钉一次顶层、不抢游戏焦点
+  - `无边框模式`：全屏游戏时自动隐藏让路，退出全屏恢复（想要这个就在菜单里切过去）
+  - 注（重要）：真·DX 独占全屏（Exclusive Fullscreen）时游戏绕过桌面合成器，任何普通窗口都盖不住——这不是本工具的 bug。**解法：在游戏的显示设置里把全屏模式改成「无边框窗口化 / Borderless Windowed」**，画面照样铺满整屏，长条即可正常置顶显示。本工具坚持不注入游戏进程、不挂钩渲染层，兼容反作弊。
+- **温度为主**：CPU、CCD、显卡、显存、内存、主板、三块硬盘温度一目了然
+  - `< 50°C` 绿色 · `50~70°C` 黄色 · `> 70°C` 红色
+- **自动日志**：每 30 秒采样 19 项指标，写入 `logs\hw_YYYY-MM-DD.csv`
+- **开机自启**：安装后自动加入启动项，无需手动开
+- **零监控开销**：后端 LibreHardwareMonitor 空闲占用极低，不录屏、不截图、不影响游戏帧率
+
+## 数据来源与依赖
+
+本工具是"壳"，真正读传感器的是开源项目 **LibreHardwareMonitor**（随安装包附带，绿色版无需单独安装）：
+
+| 组件 | 版本 | 许可 | 作用 |
+|---|---|---|---|
+| LibreHardwareMonitor | 0.9.6 | MPL-2.0 | 传感器采集 + 本地 Web Server (8085) |
+| PawnIO | - | GPL-3.0 | AMD 平台功耗/频率读取驱动（可选，需单独安装） |
+| hw_float | - | MIT（本项目） | 悬浮长条显示 |
+| hw_logger | - | MIT（本项目） | CSV 日志采集 |
+
+> AMD 平台若功耗/频率显示为 0，需安装 [PawnIO](https://github.com/librehardwaremonitor/PawnIO) 并以管理员身份重启一次。Intel 或仅看温度可忽略。
+
+## 安装
+
+1. 下载 `HWMonitor-Setup.exe`，双击运行（如被 SmartScreen 拦截，选"更多信息 → 仍要运行"）
+2. 安装器会把程序解压到 `%LOCALAPPDATA%\HWMonitor` 并注册开机自启，完成后自动启动
+3. 桌面顶部出现长条，右下角托盘出现图标；长条始终置顶
+4. 程序为绿色安装，不写系统目录、不需要管理员权限
+
+**卸载**：`控制面板 → 程序和功能 → 硬件温度监控条 → 卸载`，或安装目录下的 `uninstall.bat`。
+
+## 使用
+
+- **拖动**：鼠标左键按住长条拖到任意位置
+- **显隐**：双击右下角托盘图标
+- **菜单**：右键长条 / 右键托盘图标 → 显示长条 / 显示模式（二选一）/ 退出
+- **模式持久化**：选择写入安装目录的 `hw_float_options.json`，下次启动自动恢复
+- **看日志**：`安装目录\logs\hw_YYYY-MM-DD.csv`，Excel 直接打开
+- **自定义**：修改传感器映射见 `src\hw_float.py` / `src\hw_logger.py`
+
+## 传感器适配（重要）
+
+不同主板的传感器 ID 不同。本版本预设针对以下平台：
+
+- CPU：AMD Ryzen（`/amdcpu/0/temperature/2`）
+- 显卡：NVIDIA（`/gpu-nvidia/0/temperature/0`）
+- 内存：`/memory/dimm/1/temperature/0`
+- 主板：`/lpc/nct6701d/0/temperature/1`
+- 硬盘：`/nvme/1`、`/nvme/2`、`/ssd/0`
+- 网卡：`/nic/.../throughput/7`、`/8`
+
+若你的机器某项显示 `--`，说明传感器 ID 不匹配。打开浏览器访问 `http://127.0.0.1:8085/data.json`，搜索对应关键词找到真实 ID，改 `src` 里对应路径即可（改源码版需要 Python 环境；exe 版需重新打包）。
+
+## 从源码运行
+
+```bash
+# 需要 Python 3.10+
+pip install PySide6
+python hw_logger.py    # 另一个终端
+python hw_float.py
+# 同时启动 LHM（app\LibreHardwareMonitor.exe）并在配置里开启 Web Server 8085
+```
+
+## 目录结构
+
+```
+release/
+├─ app/                    # LHM 运行时（随安装包安装）
+├─ src/                    # 本项目 Python 源码
+├─ build/                  # 打包脚本（iexpress + pyinstaller）
+├─ README.md               # 本说明
+├─ LICENSE                 # MIT 许可
+└─ DISCLAIMER.md           # 免责声明
+```
+
+## 许可与免责
+
+本项目源码采用 **MIT License**，但附带的 LibreHardwareMonitor、PawnIO 等第三方组件遵循各自许可（见 `LICENSE-THIRD-PARTY.md`）。使用前请阅读 `DISCLAIMER.md`。
+
+---
+
+Made with 摸鱼时间 & 一杯咖啡。温度看红了记得让风扇转快点。
