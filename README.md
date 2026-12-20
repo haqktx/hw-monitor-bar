@@ -3,9 +3,19 @@
 > **署名 / Author**：清科通信-杜
 > **鸣谢 / Thanks**：workbuddy-Hy4 flash · LibreHardwareMonitor 开源项目（底层传感器采集核心）
 
+> **接定制 / Custom Work**：承接 Windows 小工具定制开发，**免费咨询**。国内扫下方微信二维码，或发邮件至 **280061918@qq.com**（全球通用）。
+> *Open for custom Windows utility projects. **Free consultation** — scan the WeChat QR below (China) or email 280061918@qq.com (worldwide).*
+
 一个常驻桌面的**硬件温度监控小工具**：顶部一条横向长条，实时显示 CPU / 显卡 / 内存 / 主板 / 硬盘 / 网卡六大项的温度与负载，同时每 30 秒把数据写入 CSV 日志。开机自启，纯本地运行，不联网、不上传。
 
 ![长条预览](docs/preview.png)
+
+<details>
+<summary>微信二维码（点击展开 / WeChat QR — click to expand）</summary>
+
+![微信二维码](docs/wechat-qr.png)
+
+</details>
 
 ## 更新日志
 
@@ -109,6 +119,21 @@ release/
 ## 许可与免责
 
 本项目源码采用 **MIT License**，但附带的 LibreHardwareMonitor、PawnIO 等第三方组件遵循各自许可（见 `LICENSE-THIRD-PARTY.md`）。使用前请阅读 `DISCLAIMER.md`。
+
+### 免费二次开发
+
+源码完全开放，**免费 Fork / 修改 / 商用**，无需付费、无需单独授权，保留原署名即可。想改传感器映射、加功能、做自己的版本，随便拿去用。
+
+*Free for fork / modification / commercial use under MIT. No fee, no separate permission needed — just keep the original credit.*
+
+## 支持本项目 / Support
+
+如果这个小工具帮到了你，欢迎**自愿赞助**——请我喝杯咖啡即可，完全自愿，不影响任何功能。
+
+*If this tool helps you, feel free to **voluntarily support** the project — a coffee is enough. Totally optional; no feature is gated.*
+
+> 赞助方式：微信扫码加好友后转账，或发邮件联系。赞助二维码后续补充。
+> *How to support: scan the WeChat QR above to add me and transfer, or email me. A dedicated donation QR will be added later.*
 
 ---
 
