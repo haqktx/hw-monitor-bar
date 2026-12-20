@@ -16,6 +16,9 @@ taskkill /IM hw_logger.exe /F >NUL 2>&1
 taskkill /IM LibreHardwareMonitor.exe /F >NUL 2>&1
 
 if exist "%START%\HWMonitor.bat" del /F /Q "%START%\HWMonitor.bat" >NUL
+if exist "%START%\HWMonitor.bat.disabled" del /F /Q "%START%\HWMonitor.bat.disabled" >NUL
+
+reg delete "HKCU\Software\Microsoft\Windows\CurrentVersion\Uninstall\HWMonitorBar" /F >NUL 2>&1
 
 if exist "%DEST%" (
   rmdir /S /Q "%DEST%" >NUL 2>&1

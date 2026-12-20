@@ -17,7 +17,7 @@
 cd "C:/Users/Administrator/WorkBuddy/2026-12-19-13-29-36/release"
 git init
 git add README.md DEVELOPMENT.md LICENSE LICENSE-THIRD-PARTY.md DISCLAIMER.md src/ build/
-git commit -m "Initial release: HW Monitor Bar v1.0"
+git commit -m "Release: HW Monitor Bar v1.0.1"
 git branch -M main
 git remote add origin https://github.com/<你的用户名>/<仓库名>.git
 git push -u origin main
@@ -30,7 +30,7 @@ git push -u origin main
 ## 3. 创建 Release（上传安装包）
 
 1. 仓库页面右侧点 **Releases → Create a new release**
-2. Tag：`v1.0.0`，Title：`HW Monitor Bar v1.0.0`
+2. Tag：`v1.0.1`，Title：`HW Monitor Bar v1.0.1 修复版`（脚本化发布见 `build/release_publish.py`）
 3. 描述里贴这段（署名鸣谢在最前）：
 
 ```

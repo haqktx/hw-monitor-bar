@@ -38,10 +38,16 @@ def main():
         "Microsoft", "Windows", "Start Menu", "Programs", "Startup",
     )
 
-    print("[1/4] Prepare target folder: %s" % dest)
+    print("[1/6] Stop old processes (avoid file-in-use on upgrade) ...")
+    for exe in ("hw_float.exe", "hw_logger.exe"):
+        subprocess.run(["taskkill", "/IM", exe, "/F"],
+                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    print("      Old float/logger stopped (if any).")
+
+    print("[2/6] Prepare target folder: %s" % dest)
     os.makedirs(os.path.join(dest, "logs"), exist_ok=True)
 
-    print("[2/4] Copy application files ...")
+    print("[3/6] Copy application files ...")
     # Bundled files live under _payload inside _MEIPASS (see make_setup.py).
     # When running from source, fall back to the staging folder next to this script.
     payload = os.path.join(src, "_payload")
@@ -62,7 +68,7 @@ def main():
         copied += 1
     print("      %d items copied." % copied)
 
-    print("[3/4] Register autostart entry ...")
+    print("[4/6] Register autostart entry ...")
     os.makedirs(startup, exist_ok=True)
     autostart_src = os.path.join(payload, "autostart.bat")
     if os.path.exists(autostart_src):
@@ -71,7 +77,29 @@ def main():
     else:
         print("      (autostart.bat not found, skipped)")
 
-    print("[4/4] Launch %s ..." % APP_NAME)
+    print("[5/6] Register uninstall entry (Settings / Control Panel) ...")
+    try:
+        import winreg
+        key = winreg.CreateKey(
+            winreg.HKEY_CURRENT_USER,
+            r"Software\Microsoft\Windows\CurrentVersion\Uninstall\HWMonitorBar",
+        )
+        winreg.SetValueEx(key, "DisplayName", 0, winreg.REG_SZ, APP_NAME)
+        winreg.SetValueEx(key, "DisplayVersion", 0, winreg.REG_SZ, "1.0.1")
+        winreg.SetValueEx(key, "Publisher", 0, winreg.REG_SZ, AUTHOR)
+        winreg.SetValueEx(key, "InstallLocation", 0, winreg.REG_SZ, dest)
+        winreg.SetValueEx(
+            key, "UninstallString", 0, winreg.REG_SZ,
+            '"%s"' % os.path.join(dest, "uninstall.bat"),
+        )
+        winreg.SetValueEx(key, "NoModify", 0, winreg.REG_DWORD, 1)
+        winreg.SetValueEx(key, "NoRepair", 0, winreg.REG_DWORD, 1)
+        winreg.CloseKey(key)
+        print("      Uninstall entry registered.")
+    except Exception as exc:
+        print("      (uninstall entry skipped: %s)" % exc)
+
+    print("[6/6] Launch %s ..." % APP_NAME)
     for exe in ("LibreHardwareMonitor.exe", "hw_logger.exe", "hw_float.exe"):
         path = os.path.join(dest, exe)
         if os.path.exists(path):

@@ -87,6 +87,51 @@ def flat(node, m=None):
     for c in node.get("Children", []): flat(c, m)
     return m
 
+def hardware_names(root):
+    """从 LHM 树里提取真实 CPU / GPU 型号名，避免写死型号在别人机器上显示错。
+    LHM 路径形如 /Sensor/主机/AMD Ryzen 7 9800X3D/Temperatures/Core (Tctl/Tdie)，
+    型号在目标传感器路径的倒数第三段，直接取路径段比按 Children 猜可靠。"""
+    found = {"cpu": None, "gpu": None}
+    for target, key in (("/amdcpu/0/load/0", "cpu"),
+                        ("/intelcpu/0/load/0", "cpu"),
+                        ("/gpu-nvidia/0/temperature/0", "gpu"),
+                        ("/gpu-amd/0/temperature/0", "gpu")):
+        segs = _sensor_path_segments(root, target)
+        if not segs:
+            continue  # 本机无此硬件（如无 Intel CPU / AMD GPU）
+        # 路径形如 ['Sensor','主机','AMD Ryzen 7 9800X3D','Temperatures','Core (Tctl/Tdie)']
+        for seg in segs:
+            if any(kw in seg.lower() for kw in ("ryzen", "intel", "core", "geforce", "radeon", "nvidia", "threadripper")):
+                if not found[key]:
+                    found[key] = seg
+                break
+    return found
+
+def _sensor_path_segments(node, target_sid, path=None):
+    """返回目标传感器从根到叶的 Text 段列表。"""
+    if path is None:
+        path = []
+    path = path + [str(node.get("Text") or "")]
+    if str(node.get("SensorId") or "") == target_sid:
+        return path
+    for c in node.get("Children", []):
+        r = _sensor_path_segments(c, target_sid, path)
+        if r:
+            return r
+    return None
+
+def sensor_parent_name(node, target_sid, path=""):
+    """按 SensorId 找到其所在硬件节点的名称（如 Samsung SSD 990 PRO 1TB）。"""
+    p = path or str(node.get("Text") or "")
+    sid = str(node.get("SensorId") or "")
+    if sid == target_sid:
+        return p.strip().split("/")[-1].strip()
+    for c in node.get("Children", []):
+        found = sensor_parent_name(c, target_sid, p + "/" + str(c.get("Text") or ""))
+        if found:
+            return found
+    return None
+
 def tcolor(t):
     if t is None: return "#8f9bb5"
     if t >= 70: return "#f87171"
@@ -135,10 +180,11 @@ class Win(QWidget):
 
         root = QHBoxLayout(self); root.setContentsMargins(16, 6, 16, 6); root.setSpacing(0)
 
-        self.cpu  = Cell("🔧", "处理器 9800X3D")
-        self.gpu  = Cell("🎮", "显卡 5060Ti")
-        self.ram  = Cell("📊", "内存 64G")
+        self.cpu  = Cell("🔧", "处理器")
+        self.gpu  = Cell("🎮", "显卡")
+        self.ram  = Cell("📊", "内存")
         self.mb   = Cell("⚡", "主板/总功率")
+        self.names_filled = False   # 真实型号名只填一次
         self.disk = Cell("💾", "硬盘")
         self.net  = Cell("🌐", "网卡")
         self.status = QLabel("●"); self.status.setStyleSheet("color:#4ade80;font-size:12px;border:0;")
@@ -199,6 +245,8 @@ class Win(QWidget):
             self.show(); self.raise_(); force_topmost(self)
         elif not self.user_hidden:
             self.show_panel()
+        # 重建托盘菜单，让"显示模式"的勾选状态跟着新模式刷新
+        self.tray.setContextMenu(self.build_menu())
 
     def check_fullscreen(self):
         fs = foreground_is_fullscreen()
@@ -274,6 +322,17 @@ class Win(QWidget):
             m = flat(root); g = lambda sid: num(m.get(sid))
             self.status.setText("●"); self.status.setStyleSheet("color:#4ade80;font-size:12px;border:0;")
 
+            # 首次刷新时用 LHM 报告的真实型号替换通用标签（避免写死型号在别人机器上显示错）
+            if not self.names_filled:
+                names = hardware_names(root)
+                if names["cpu"]:
+                    self.cpu.name.setText("🔧 " + names["cpu"])
+                if names["gpu"]:
+                    self.gpu.name.setText("🎮 " + names["gpu"])
+                # 内存容量不动态算：LHM 报告的是可用容量（本机 61.7G），
+                # 与标称 64G 有出入，写"内存"通用标签即可，避免显示奇怪数字。
+                self.names_filled = True
+
             self.cpu.setVal(g("/amdcpu/0/temperature/2"))
             self.cpu.meta.setText(f"CCD {fmt(g('/amdcpu/0/temperature/3'))}° · {fmt(g('/amdcpu/0/load/0'),1)}% · {fmt(g('/amdcpu/0/power/0'),1)}W")
 
@@ -287,7 +346,24 @@ class Win(QWidget):
             cp = g("/amdcpu/0/power/0") or 0; gp = g("/gpu-nvidia/0/power/0") or 0
             self.mb.meta.setText(f"总功率 {fmt(cp+gp,1)}W")
 
-            ds = [("9100", g("/nvme/1/temperature/0")), ("990", g("/nvme/2/temperature/0")), ("Intel", g("/ssd/0/temperature/0"))]
+            disk_sids = ["/nvme/1/temperature/0", "/nvme/2/temperature/0", "/ssd/0/temperature/0"]
+            ds = []
+            for i, sid in enumerate(disk_sids):
+                # 优先用 LHM 路径里的真实盘名（含 SSD/HDD 的那段），取不到用通用名，
+                # 杜绝写死品牌型号在别人机器上显示错。
+                segs = _sensor_path_segments(root, sid) or []
+                real = next((s for s in segs if any(k in s.lower()
+                              for k in ("ssd", "hdd", "nvme", "disk"))), None)
+                label = f"硬盘{i+1}"
+                if real:
+                    low = real.lower()
+                    if "intel" in low:
+                        label = "Intel"  # INTEL SSDSC2KB480G8 里的 480 是容量不是型号
+                    else:
+                        # 连型号后缀一起取：9100 PRO -> 9100PRO、990 PRO -> 990PRO
+                        model = re.search(r"\d{3,4}\s*(?:PRO|EVO|PLUS|QVO|MAX)?", real, re.I)
+                        label = re.sub(r"\s+", "", model.group()).upper() if model else real.split()[0][:8]
+                ds.append((label, g(sid)))
             hottest = max((v for _, v in ds if v is not None), default=None)
             self.disk.setVal(hottest)
             self.disk.meta.setText(" ".join(f"{n} {fmt(v)}°" for n, v in ds))
@@ -305,7 +381,25 @@ class Win(QWidget):
         except Exception:
             self.status.setText("●"); self.status.setStyleSheet("color:#f87171;font-size:12px;border:0;")
 
+def acquire_single_instance(name):
+    """Windows 单实例锁：已有实例返回 None；否则返回需保持引用的 mutex 句柄。"""
+    if os.name != "nt":
+        return True
+    k32 = ctypes.WinDLL("kernel32", use_last_error=True)
+    k32.CreateMutexW.argtypes = [ctypes.c_void_p, ctypes.c_bool, ctypes.c_wchar_p]
+    k32.CreateMutexW.restype = ctypes.c_void_p
+    h = k32.CreateMutexW(None, True, name)
+    if not h or ctypes.get_last_error() == 183:  # ERROR_ALREADY_EXISTS
+        if h:
+            k32.CloseHandle(h)
+        return None
+    return h  # 保持引用，防止句柄被 GC 释放后锁失效
+
+
 if __name__ == "__main__":
+    _mutex = acquire_single_instance("HWMonitorFloat_SingleInstance_v1")
+    if _mutex is None:
+        sys.exit(0)  # 已有实例在跑，静默退出，避免双窗口
     app = QApplication(sys.argv)
     w = Win()
     scr = QGuiApplication.primaryScreen().availableGeometry()

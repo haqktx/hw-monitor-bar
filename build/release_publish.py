@@ -16,13 +16,21 @@ HEADERS = {
     "User-Agent": "hw-monitor-bar-publisher",
 }
 
-NOTES = """## 硬件温度监控长条 v1.0.0
+NOTES = """## 硬件温度监控长条 v1.0.1（修复版）
 
 桌面顶部一条半透明长条，实时显示 CPU / 显卡 / 内存 / 主板 / 硬盘 / 网卡温度与负载，
 每 30 秒写一次 CSV 日志。纯本地运行，不联网、不上传。
 
 > 署名：清科通信-杜
 > 鸣谢：workbuddy-Hy4 flash · LibreHardwareMonitor 开源项目（底层传感器采集核心）
+
+### v1.0.1 修复内容
+- 修复打包版 CSV 日志误写入临时目录导致丢失的问题
+- 修复重复启动导致双悬浮窗 / 多日志进程（加单实例锁）
+- 修复"控制面板卸载"无效（补卸载注册表项）
+- 安装前自动结束旧进程，避免升级时文件占用
+- CPU / 显卡 / 硬盘型号改为动态读取真实硬件名（不再写死）
+- 卸载脚本一并清理禁用启动项
 
 ### 系统要求
 **Windows 10 / 11（64 位）**。界面基于 PySide6 / Qt6，不支持 Win7 / 8 / 8.1；
@@ -58,8 +66,8 @@ def request(url, method="GET", data=None, headers=None):
 
 def main():
     payload = {
-        "tag_name": "v1.0.0",
-        "name": "v1.0.0 - 首发版",
+        "tag_name": "v1.0.1",
+        "name": "v1.0.1 - 修复版",
         "body": NOTES,
         "draft": False,
         "prerelease": False,

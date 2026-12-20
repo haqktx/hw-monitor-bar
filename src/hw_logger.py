@@ -1,9 +1,14 @@
 # -*- coding: utf-8 -*-
 """硬件温度/状态日志采集器 —— 静默后台运行，定时从 LHM 拉数据写 CSV"""
-import urllib.request, json, re, os, time, datetime
+import urllib.request, json, re, os, sys, time, datetime, ctypes
 
 API = "http://127.0.0.1:8085/data.json"
-BASE = os.path.dirname(os.path.abspath(__file__))
+# PyInstaller --onefile 下 __file__ 指向临时解压目录 %TEMP%\_MEIxxxx，
+# 日志必须落在 exe 旁边，否则退出后 CSV 随临时目录一起蒸发。
+if getattr(sys, "frozen", False):
+    BASE = os.path.dirname(sys.executable)
+else:
+    BASE = os.path.dirname(os.path.abspath(__file__))
 LOGDIR = os.path.join(BASE, "logs")
 INTERVAL = 30  # 采样间隔（秒）
 
@@ -65,7 +70,24 @@ def sample():
         "总功耗": round(cpu_p + gpu_p, 1),
     }
 
+def acquire_single_instance(name):
+    """Windows 单实例锁：已有实例返回 None；否则返回需保持引用的 mutex 句柄。"""
+    if os.name != "nt":
+        return True
+    k32 = ctypes.WinDLL("kernel32", use_last_error=True)
+    k32.CreateMutexW.argtypes = [ctypes.c_void_p, ctypes.c_bool, ctypes.c_wchar_p]
+    k32.CreateMutexW.restype = ctypes.c_void_p
+    h = k32.CreateMutexW(None, True, name)
+    if not h or ctypes.get_last_error() == 183:  # ERROR_ALREADY_EXISTS
+        if h:
+            k32.CloseHandle(h)
+        return None
+    return h
+
+
 def main():
+    if acquire_single_instance("HWMonitorLogger_SingleInstance_v1") is None:
+        return  # 已有日志实例在跑，避免多进程同时写坏 CSV
     os.makedirs(LOGDIR, exist_ok=True)
     while True:
         path = os.path.join(LOGDIR, "hw_%s.csv" % datetime.date.today().isoformat())
