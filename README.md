@@ -132,8 +132,12 @@ release/
 
 *If this tool helps you, feel free to **voluntarily support** the project — a coffee is enough. Totally optional; no feature is gated.*
 
-> 赞助方式：微信扫码加好友后转账，或发邮件联系。赞助二维码后续补充。
-> *How to support: scan the WeChat QR above to add me and transfer, or email me. A dedicated donation QR will be added later.*
+**微信赞赏码 / WeChat Donation QR**（金额随意，付款时可点「其他金额」自定；单笔上限 200 元）
+
+![微信赞赏码](docs/donate-qr.png)
+
+> 海外朋友如无法使用微信，也可通过邮箱 280061918@qq.com 联系。
+> *Overseas users who cannot use WeChat can reach me at 280061918@qq.com.*
 
 ---
 
