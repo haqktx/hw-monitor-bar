@@ -10,12 +10,9 @@
 
 ![长条预览](docs/preview.png)
 
-<details>
-<summary>微信二维码（点击展开 / WeChat QR — click to expand）</summary>
+### 国内用户：微信加好友二维码 / WeChat QR (China)
 
 ![微信二维码](docs/wechat-qr.png)
-
-</details>
 
 ## 更新日志
 
