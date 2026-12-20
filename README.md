@@ -3,16 +3,12 @@
 > **署名 / Author**：清科通信-杜
 > **鸣谢 / Thanks**：workbuddy-Hy4 flash · LibreHardwareMonitor 开源项目（底层传感器采集核心）
 
-> **接定制 / Custom Work**：承接 Windows 小工具定制开发，**免费咨询**。国内扫下方微信二维码，或发邮件至 **280061918@qq.com**（全球通用）。
-> *Open for custom Windows utility projects. **Free consultation** — scan the WeChat QR below (China) or email 280061918@qq.com (worldwide).*
+> **接定制 / Custom Work**：承接 Windows 小工具定制开发，**免费咨询**。国内扫文末微信二维码，或发邮件至 **280061918@qq.com**（全球通用）。
+> *Open for custom Windows utility projects. **Free consultation** — scan the WeChat QR at the end of this page (China) or email 280061918@qq.com (worldwide).*
 
 一个常驻桌面的**硬件温度监控小工具**：顶部一条横向长条，实时显示 CPU / 显卡 / 内存 / 主板 / 硬盘 / 网卡六大项的温度与负载，同时每 30 秒把数据写入 CSV 日志。开机自启，纯本地运行，不联网、不上传。
 
 ![长条预览](docs/preview.png)
-
-### 国内用户：微信加好友二维码 / WeChat QR (China)
-
-![微信二维码](docs/wechat-qr.png)
 
 ## 更新日志
 
@@ -122,6 +118,10 @@ release/
 源码完全开放，**免费 Fork / 修改 / 商用**，无需付费、无需单独授权，保留原署名即可。想改传感器映射、加功能、做自己的版本，随便拿去用。
 
 *Free for fork / modification / commercial use under MIT. No fee, no separate permission needed — just keep the original credit.*
+
+### 国内用户：微信加好友二维码 / WeChat QR (China)
+
+![微信二维码](docs/wechat-qr.png)
 
 ## 支持本项目 / Support
 
